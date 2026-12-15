@@ -1,0 +1,11 @@
+# Strict CSP enforcing zero upload: scripts/workers run same-origin only (PGlite WASM uses wasm-unsafe-eval),
+# and connect-src allows ONLY same-origin assets plus read-only public GitHub API/raw fetches.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; font-src 'self'; img-src 'self' data:; style-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cross-Origin-Opener-Policy: same-origin
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
