@@ -1171,7 +1171,7 @@ export const SAMPLE_CATALOG: readonly SampleShowcaseEntry[] = [
         {
           "name": "readiness-2027",
           "version": "2026.12",
-          "command": "browser readiness-2027 (Dec-15 Next.js 16.5.1 CVEs + Jan-2027 API sunsets)",
+          "command": "browser readiness-2027 (Dec-15 Next.js 16.5.2/15.5.31 advisories + Jan-2027 API sunsets)",
           "status": "ok"
         },
         {
@@ -2838,7 +2838,7 @@ export const SAMPLE_CATALOG: readonly SampleShowcaseEntry[] = [
         {
           "name": "readiness-2027",
           "version": "2026.12",
-          "command": "browser readiness-2027 (Dec-15 Next.js 16.5.1 CVEs + Jan-2027 API sunsets)",
+          "command": "browser readiness-2027 (Dec-15 Next.js 16.5.2/15.5.31 advisories + Jan-2027 API sunsets)",
           "status": "ok"
         },
         {
@@ -3965,7 +3965,7 @@ export const SAMPLE_CATALOG: readonly SampleShowcaseEntry[] = [
           "source": "readiness-2027",
           "rule": "nextjs-dec2026-cve",
           "severity": "high",
-          "title": "Next.js below 16.5.1 (Dec 15, 2026 10-CVE security release)",
+          "title": "Next.js below 16.5.2 / 15.5.31 (Dec 15, 2026 8-GHSA security release)",
           "cwe": {
             "id": 1395,
             "name": "Dependency on Vulnerable Third-Party Component"
@@ -3975,18 +3975,18 @@ export const SAMPLE_CATALOG: readonly SampleShowcaseEntry[] = [
             "file": "package.json",
             "line": 13
           },
-          "evidence": "`next` is pinned to `15.5.4` (below `16.5.1`, the December 15, 2026 security release fixing 10 Next.js CVEs: 8 high, 1 medium, 1 low). Next.js 15 LTS maintenance also ends on January 31, 2027.",
+          "evidence": "`next` is pinned to `15.5.4` (below `15.5.31 (or Active LTS 16.5.2)`, the December 15, 2026 security release fixing 8 Next.js advisories: 6 high, 2 medium). Next.js 15 LTS maintenance also ends on January 31, 2027.",
           "snippet": "  13 |     \"next\": \"15.5.4\",\n  14 |     \"react\": \"19.1.1\",\n  15 |     \"react-dom\": \"19.1.1\",\n  16 |     \"server-only\": \"0.0.1\",",
-          "whyItMatters": "Next.js shipped its December 15, 2026 security release on the 16.5.x line (`16.5.1+`), closing 10 framework vulnerabilities (8 high, 1 medium, 1 low) plus 1 medium Vercel integration issue. Older 16.0–16.5.0 and 15.x releases miss the current-line patch set, and Next.js 15 LTS maintenance ends on January 31, 2027.",
-          "fix": "Upgrade `next` (and `eslint-config-next` if installed) to `^16.5.1`, run your build and auth/middleware regression checks, and redeploy.",
+          "whyItMatters": "Next.js shipped its December 15, 2026 security release on the 16.5.x line in `16.5.2` (Active LTS) and `15.5.31` (Maintenance LTS), closing 8 advisories (6 high, 2 medium). Older 16.0–16.5.2 and 15.x releases miss the current-line patch set, and Next.js 15 LTS maintenance ends on January 31, 2027.",
+          "fix": "Upgrade `next` (and `eslint-config-next` if installed) to `^16.5.2`, run your build and auth/middleware regression checks, and redeploy.",
           "effort": "1-4 hours",
           "subject": "next@15.5.4",
           "alsoFlaggedBy": [],
           "patch": {
-            "diff": "diff --git a/package.json b/package.json\n--- a/package.json\n+++ b/package.json\n@@ -10,7 +10,7 @@\n   \"dependencies\": {\n     \"@supabase/ssr\": \"0.7.0\",\n     \"@supabase/supabase-js\": \"2.58.0\",\n-    \"next\": \"15.5.4\",\n+    \"next\": \"^16.5.1\",\n     \"react\": \"19.1.1\",\n     \"react-dom\": \"19.1.1\",\n     \"server-only\": \"0.0.1\",\n",
-            "summary": "Bumps `next` to `^16.5.1` in `package.json` to pick up the December 15, 2026 10-CVE security release.",
+            "diff": "diff --git a/package.json b/package.json\n--- a/package.json\n+++ b/package.json\n@@ -10,7 +10,7 @@\n   \"dependencies\": {\n     \"@supabase/ssr\": \"0.7.0\",\n     \"@supabase/supabase-js\": \"2.58.0\",\n-    \"next\": \"15.5.4\",\n+    \"next\": \"^16.5.2\",\n     \"react\": \"19.1.1\",\n     \"react-dom\": \"19.1.1\",\n     \"server-only\": \"0.0.1\",\n",
+            "summary": "Bumps `next` to `^16.5.2` in `package.json` to pick up the December 15, 2026 8-advisory security release.",
             "caveats": [
-              "Run `npm install` (or `pnpm up next`) so the lockfile resolves `16.5.1` or newer.",
+              "Run `npm install` (or `pnpm up next`) so the lockfile resolves `16.5.2` or newer.",
               "If upgrading from Next.js 15.x, verify async `cookies()`/`headers()`/`params` codemods and middleware matcher routes before deploying."
             ],
             "verified": true
@@ -4595,7 +4595,7 @@ export const SAMPLE_CATALOG: readonly SampleShowcaseEntry[] = [
         {
           "name": "readiness-2027",
           "version": "2026.12",
-          "command": "browser readiness-2027 (Dec-15 Next.js 16.5.1 CVEs + Jan-2027 API sunsets)",
+          "command": "browser readiness-2027 (Dec-15 Next.js 16.5.2/15.5.31 advisories + Jan-2027 API sunsets)",
           "status": "ok"
         },
         {
@@ -5656,7 +5656,7 @@ export const SAMPLE_CATALOG: readonly SampleShowcaseEntry[] = [
     "title": "Notes Pro SaaS (Next.js App Router + Supabase + Stripe)",
     "stackBadge": "Next.js App Router · Supabase Storage & RPC · Stripe Webhook · 2027 Readiness",
     "phiMode": false,
-    "summaryNote": "Next.js App Router subscription SaaS with 13 SQL migrations, SECURITY DEFINER RPCs, views bypassing RLS, storage buckets, Stripe webhook route, and Dec-15 Next.js 16.5.1 CVE readiness check.",
+    "summaryNote": "Next.js App Router subscription SaaS with 13 SQL migrations, SECURITY DEFINER RPCs, views bypassing RLS, storage buckets, Stripe webhook route, and Dec-15 Next.js 16.5.2 advisory readiness check.",
     "sampleDisclaimer": "Sample run on my own deliberately broken demo app, not a client project. Every note, bucket, and account is synthetic.",
     "snapshot": {
       "name": "broken-notes-app",
@@ -6383,7 +6383,7 @@ export const SAMPLE_CATALOG: readonly SampleShowcaseEntry[] = [
           "source": "readiness-2027",
           "rule": "nextjs-dec2026-cve",
           "severity": "high",
-          "title": "Next.js below 16.5.1 (Dec 15, 2026 10-CVE security release)",
+          "title": "Next.js below 16.5.2 / 15.5.31 (Dec 15, 2026 8-GHSA security release)",
           "cwe": {
             "id": 1395,
             "name": "Dependency on Vulnerable Third-Party Component"
@@ -6393,18 +6393,18 @@ export const SAMPLE_CATALOG: readonly SampleShowcaseEntry[] = [
             "file": "package.json",
             "line": 13
           },
-          "evidence": "`next` is pinned to `15.5.4` (below `16.5.1`, the December 15, 2026 security release fixing 10 Next.js CVEs: 8 high, 1 medium, 1 low). Next.js 15 LTS maintenance also ends on January 31, 2027.",
+          "evidence": "`next` is pinned to `15.5.4` (below `15.5.31 (or Active LTS 16.5.2)`, the December 15, 2026 security release fixing 8 Next.js advisories: 6 high, 2 medium). Next.js 15 LTS maintenance also ends on January 31, 2027.",
           "snippet": "  13 |     \"next\": \"15.5.4\",\n  14 |     \"react\": \"19.1.1\",\n  15 |     \"react-dom\": \"19.1.1\",\n  16 |     \"server-only\": \"0.0.1\",",
-          "whyItMatters": "Next.js shipped its December 15, 2026 security release on the 16.5.x line (`16.5.1+`), closing 10 framework vulnerabilities (8 high, 1 medium, 1 low) plus 1 medium Vercel integration issue. Older 16.0–16.5.0 and 15.x releases miss the current-line patch set, and Next.js 15 LTS maintenance ends on January 31, 2027.",
-          "fix": "Upgrade `next` (and `eslint-config-next` if installed) to `^16.5.1`, run your build and auth/middleware regression checks, and redeploy.",
+          "whyItMatters": "Next.js shipped its December 15, 2026 security release on the 16.5.x line in `16.5.2` (Active LTS) and `15.5.31` (Maintenance LTS), closing 8 advisories (6 high, 2 medium). Older 16.0–16.5.2 and 15.x releases miss the current-line patch set, and Next.js 15 LTS maintenance ends on January 31, 2027.",
+          "fix": "Upgrade `next` (and `eslint-config-next` if installed) to `^16.5.2`, run your build and auth/middleware regression checks, and redeploy.",
           "effort": "1-4 hours",
           "subject": "next@15.5.4",
           "alsoFlaggedBy": [],
           "patch": {
-            "diff": "diff --git a/package.json b/package.json\n--- a/package.json\n+++ b/package.json\n@@ -10,7 +10,7 @@\n   \"dependencies\": {\n     \"@supabase/ssr\": \"0.7.0\",\n     \"@supabase/supabase-js\": \"2.58.0\",\n-    \"next\": \"15.5.4\",\n+    \"next\": \"^16.5.1\",\n     \"react\": \"19.1.1\",\n     \"react-dom\": \"19.1.1\",\n     \"server-only\": \"0.0.1\",\n",
-            "summary": "Bumps `next` to `^16.5.1` in `package.json` to pick up the December 15, 2026 10-CVE security release.",
+            "diff": "diff --git a/package.json b/package.json\n--- a/package.json\n+++ b/package.json\n@@ -10,7 +10,7 @@\n   \"dependencies\": {\n     \"@supabase/ssr\": \"0.7.0\",\n     \"@supabase/supabase-js\": \"2.58.0\",\n-    \"next\": \"15.5.4\",\n+    \"next\": \"^16.5.2\",\n     \"react\": \"19.1.1\",\n     \"react-dom\": \"19.1.1\",\n     \"server-only\": \"0.0.1\",\n",
+            "summary": "Bumps `next` to `^16.5.2` in `package.json` to pick up the December 15, 2026 8-advisory security release.",
             "caveats": [
-              "Run `npm install` (or `pnpm up next`) so the lockfile resolves `16.5.1` or newer.",
+              "Run `npm install` (or `pnpm up next`) so the lockfile resolves `16.5.2` or newer.",
               "If upgrading from Next.js 15.x, verify async `cookies()`/`headers()`/`params` codemods and middleware matcher routes before deploying."
             ],
             "verified": true
@@ -6709,7 +6709,7 @@ export const SAMPLE_CATALOG: readonly SampleShowcaseEntry[] = [
         {
           "name": "readiness-2027",
           "version": "2026.12",
-          "command": "browser readiness-2027 (Dec-15 Next.js 16.5.1 CVEs + Jan-2027 API sunsets)",
+          "command": "browser readiness-2027 (Dec-15 Next.js 16.5.2/15.5.31 advisories + Jan-2027 API sunsets)",
           "status": "ok"
         },
         {

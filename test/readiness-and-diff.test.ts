@@ -3,6 +3,7 @@ import { applies, applyUnifiedDiffToMap, parseUnifiedDiff, unifiedDiff } from ".
 import {
   fixNextJsDec2026Cve,
   isBelowSemver,
+  isVulnerableNextDec2026,
   parseMinimumSemver,
   runReadiness2027Scan,
 } from "../src/engine/scanners/readiness-2027.ts";
@@ -67,15 +68,17 @@ describe("Pure-TS unified diff engine & Dec-2026 / Jan-2027 readiness checks", (
     );
   });
 
-  it("compares npm semver ranges accurately for Next.js 16.5.1 threshold", () => {
-    expect(isBelowSemver(parseMinimumSemver("15.5.4")!, [16, 5, 1])).toBe(true);
-    expect(isBelowSemver(parseMinimumSemver("^16.5.0")!, [16, 5, 1])).toBe(true);
-    expect(isBelowSemver(parseMinimumSemver("16.5.1-canary.3")!, [16, 5, 1])).toBe(true);
-    expect(isBelowSemver(parseMinimumSemver("^16.5.1")!, [16, 5, 1])).toBe(false);
-    expect(isBelowSemver(parseMinimumSemver("16.6.0")!, [16, 5, 1])).toBe(false);
+  it("compares npm semver ranges accurately for Next.js 16.5.2 & 15.5.31 security thresholds", () => {
+    expect(isBelowSemver(parseMinimumSemver("15.5.4")!, [16, 5, 2])).toBe(true);
+    expect(isVulnerableNextDec2026(parseMinimumSemver("15.5.30")!)).toBe(true);
+    expect(isVulnerableNextDec2026(parseMinimumSemver("^15.5.31")!)).toBe(false);
+    expect(isVulnerableNextDec2026(parseMinimumSemver("^16.5.1")!)).toBe(true);
+    expect(isVulnerableNextDec2026(parseMinimumSemver("16.5.2-canary.1")!)).toBe(true);
+    expect(isVulnerableNextDec2026(parseMinimumSemver("^16.5.2")!)).toBe(false);
+    expect(isVulnerableNextDec2026(parseMinimumSemver("16.6.0")!)).toBe(false);
   });
 
-  it("flags Next.js < 16.5.1 (Dec 15, 2026 10-CVE release) and synthesizes a verified ^16.5.1 diff", async () => {
+  it("flags vulnerable Next.js (incl. 15.5.4 and 16.5.1) against Dec 15, 2026 8-GHSA release and synthesizes a ^16.5.2 diff", async () => {
     const repo = VirtualRepo.fromEntries({
       name: "next-cve-app",
       sourceKind: "paste",
@@ -98,7 +101,7 @@ describe("Pure-TS unified diff engine & Dec-2026 / Jan-2027 readiness checks", (
     const scan = runReadiness2027Scan(repo);
     const hit = scan.findings.find((f) => f.rule === "nextjs-dec2026-cve");
     expect(hit).toBeDefined();
-    expect(hit?.message).toContain("10 Next.js CVEs");
+    expect(hit?.message).toContain("8 Next.js advisories");
     expect(hit?.message).toContain("January 31, 2027");
 
     const draft = await fixNextJsDec2026Cve(
@@ -107,7 +110,7 @@ describe("Pure-TS unified diff engine & Dec-2026 / Jan-2027 readiness checks", (
         source: "readiness-2027",
         rule: "nextjs-dec2026-cve",
         severity: "high",
-        title: "Next.js below 16.5.1",
+        title: "Next.js below 16.5.2 / 15.5.31",
         location: hit!.location,
         evidence: hit!.message,
         whyItMatters: "",
@@ -118,18 +121,18 @@ describe("Pure-TS unified diff engine & Dec-2026 / Jan-2027 readiness checks", (
       repo.read,
     );
     expect(draft).toBeDefined();
-    expect(draft!.edits[0]!.after).toContain('"next": "^16.5.1"');
-    expect(draft!.edits[0]!.after).toContain('"eslint-config-next": "^16.5.1"');
+    expect(draft!.edits[0]!.after).toContain('"next": "^16.5.2"');
+    expect(draft!.edits[0]!.after).toContain('"eslint-config-next": "^16.5.2"');
   });
 
-  it("does not flag Next.js >= 16.5.1", () => {
+  it("does not flag patched Next.js >= 16.5.2 or 15.5.31", () => {
     const repo = VirtualRepo.fromEntries({
       name: "next-patched",
       sourceKind: "paste",
       entries: [
         {
           path: "package.json",
-          text: JSON.stringify({ dependencies: { next: "^16.5.1" } }),
+          text: JSON.stringify({ dependencies: { next: "^16.5.2" } }),
         },
       ],
     });

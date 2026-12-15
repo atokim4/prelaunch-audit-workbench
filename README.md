@@ -18,7 +18,7 @@ Turning on `--phi` runs a health-data technical gap pass. It maps clinical and p
 
 Static and readiness passes also check Stripe webhook verification across Next.js App Router, Pages Router, Express, NestJS, and Supabase Deno Edge Functions (`constructEvent`, `constructEventAsync`, raw body vs parsed JSON, and `verify_jwt = false` in `supabase/config.toml`), scan working-tree files for leaked credentials (`service_role` JWTs, `sb_secret_`, Stripe live and test keys, `whsec_`, OpenAI, Anthropic, AWS, GitHub PATs, and private keys), and flag December 2026 and January 2027 dependency cutoffs:
 
-- `next < 16.5.1` against the December 15, 2026 10-CVE security release (with a `package.json` diff patch and a note on Next.js 15 LTS maintenance ending January 31, 2027)
+- `next < 16.5.2` (and `15.x < 15.5.31`) against the December 15, 2026 8-advisory security release (6 high, 2 medium, with a `package.json` diff patch and a note on Next.js 15 LTS maintenance ending January 31, 2027)
 - Google Custom Search JSON API hard sunset on January 1, 2027
 - OpenAI `/v1/audio/speech` and `tts-1`, `tts-1-hd`, and `gpt-4o-mini-tts` retirement on January 6, 2027 (moving to `gpt-realtime-2.1-mini` over Realtime WebSockets or WebRTC)
 - OpenAI `gpt-4o`, `gpt-4o-mini`, `gpt-4.1`, and `gpt-4.1-mini` shutdown on January 14, 2027 (moving to `gpt-6-luna`, where Chat Completions calls with `tools` or `temperature` require `reasoning_effort: "none"` or the Responses API)

@@ -34,6 +34,12 @@ export function isBelowSemver(version: ParsedSemver, target: [number, number, nu
   return Boolean(version.prerelease);
 }
 
+export function isVulnerableNextDec2026(version: ParsedSemver): boolean {
+  if (version.major <= 14) return true;
+  if (version.major === 15) return isBelowSemver(version, [15, 5, 31]);
+  return isBelowSemver(version, [16, 5, 2]);
+}
+
 /** Replace JS/TS/Python comments with spaces while keeping line numbers intact so commented-out examples do not trigger. */
 function stripCommentsKeepLines(text: string, isPython: boolean): string {
   const chars = [...text];
@@ -123,7 +129,7 @@ const ANTHROPIC_45_RE = /["'`](claude-(?:opus|sonnet)-4-5(?:-\d{8})?)["'`]/;
 export function runReadiness2027Scan(repo: VirtualRepo): { findings: RawFinding[]; tool: ToolRun } {
   const findings: RawFinding[] = [];
 
-  // 1. Check all package.json manifests for Next.js < 16.5.1 (Dec 15, 2026 10-CVE release)
+  // 1. Check all package.json manifests for Next.js < 16.5.2 / 15.5.31 (Dec 15, 2026 8-GHSA release)
   const pkgFiles = repo.files.filter((f) => f === "package.json" || f.endsWith("/package.json"));
   for (const pkgPath of pkgFiles) {
     const raw = repo.readSync(pkgPath);
@@ -139,14 +145,15 @@ export function runReadiness2027Scan(repo: VirtualRepo): { findings: RawFinding[
       (typeof parsed.devDependencies?.next === "string" ? parsed.devDependencies.next : undefined);
     if (!spec) continue;
     const sem = parseMinimumSemver(spec);
-    if (sem && isBelowSemver(sem, [16, 5, 1])) {
+    if (sem && isVulnerableNextDec2026(sem)) {
       const line = findPackageJsonDepLine(raw, "next");
+      const targetPatch = sem.major === 15 ? "15.5.31 (or Active LTS 16.5.2)" : "16.5.2";
       const ltsNote = sem.major <= 15 ? " Next.js 15 LTS maintenance also ends on January 31, 2027." : "";
       findings.push({
         source: "readiness-2027",
         rule: "nextjs-dec2026-cve",
         toolSeverity: "high",
-        message: `\`next\` is pinned to \`${spec}\` (below \`16.5.1\`, the December 15, 2026 security release fixing 10 Next.js CVEs: 8 high, 1 medium, 1 low).${ltsNote}`,
+        message: `\`next\` is pinned to \`${spec}\` (below \`${targetPatch}\`, the December 15, 2026 security release fixing 8 Next.js advisories: 6 high, 2 medium).${ltsNote}`,
         location: { kind: "file", file: pkgPath, line },
         subject: `next@${spec}`,
       });
@@ -225,13 +232,13 @@ export function runReadiness2027Scan(repo: VirtualRepo): { findings: RawFinding[
     tool: {
       name: "readiness-2027",
       version: READINESS_VERSION,
-      command: "browser readiness-2027 (Dec-15 Next.js 16.5.1 CVEs + Jan-2027 API sunsets)",
+      command: "browser readiness-2027 (Dec-15 Next.js 16.5.2/15.5.31 advisories + Jan-2027 API sunsets)",
       status: "ok",
     },
   };
 }
 
-/** Generate a verified unified diff bumping Next.js (and eslint-config-next if present) to `^16.5.1`. */
+/** Generate a verified unified diff bumping Next.js (and eslint-config-next if present) to `^16.5.2`. */
 export async function fixNextJsDec2026Cve(
   finding: Finding,
   read: (path: string) => Promise<string | undefined>,
@@ -244,26 +251,26 @@ export async function fixNextJsDec2026Cve(
   let changed = false;
   let after = before.replace(/("next"\s*:\s*)"([^"]+)"/, (_m, prefix: string, current: string) => {
     const sem = parseMinimumSemver(current);
-    if (!sem || !isBelowSemver(sem, [16, 5, 1])) return `${prefix}"${current}"`;
+    if (!sem || !isVulnerableNextDec2026(sem)) return `${prefix}"${current}"`;
     changed = true;
-    return `${prefix}"^16.5.1"`;
+    return `${prefix}"^16.5.2"`;
   });
 
   if (!changed) return undefined;
 
   after = after.replace(/("eslint-config-next"\s*:\s*)"([^"]+)"/, (_m, prefix: string, current: string) => {
     const sem = parseMinimumSemver(current);
-    if (!sem || !isBelowSemver(sem, [16, 5, 1])) return `${prefix}"${current}"`;
-    return `${prefix}"^16.5.1"`;
+    if (!sem || !isVulnerableNextDec2026(sem)) return `${prefix}"${current}"`;
+    return `${prefix}"^16.5.2"`;
   });
 
   return {
     edits: [{ path, before, after }],
     summary:
-      "Bumps `next` to `^16.5.1` in `package.json` to pick up the December 15, 2026 10-CVE security release.",
+      "Bumps `next` to `^16.5.2` in `package.json` to pick up the December 15, 2026 8-advisory security release.",
     caveats: [
-      "Run `npm install` (or `pnpm up next`) so the lockfile resolves `16.5.1` or newer.",
-      "If upgrading from Next.js 15.x, verify async `cookies()`/`headers()`/`params` codemods and middleware matcher routes before deploying.",
+      "Run `npm install` (or `pnpm up next`) so the lockfile resolves `16.5.2` (or `15.5.31` if staying on 15.5 Maintenance LTS until January 31, 2027).",
+      "If upgrading from Next.js 15.x, verify async `cookies()`/`headers()`/`params` codemods and destination-route auth checks (Vercel no longer treats Proxy/middleware matchers as an auth boundary).",
     ],
   };
 }

@@ -262,15 +262,15 @@ const PROJECT_CONFIG: Record<string, RuleInfo> = {
   },
 };
 
-/** Dec-2026 Next.js 10-CVE advisory check and Jan-2027 hard vendor API sunset checks. */
+/** Dec-2026 Next.js 8-GHSA advisory check and Jan-2027 hard vendor API sunset checks. */
 const READINESS: Record<string, RuleInfo> = {
   "nextjs-dec2026-cve": {
-    title: "Next.js below 16.5.1 (Dec 15, 2026 10-CVE security release)",
+    title: "Next.js below 16.5.2 / 15.5.31 (Dec 15, 2026 8-GHSA security release)",
     severity: fixed("high"),
     cwe: CWE.vulnerableComponent,
     whyItMatters:
-      "Next.js shipped its December 15, 2026 security release on the 16.5.x line (`16.5.1+`), closing 10 framework vulnerabilities (8 high, 1 medium, 1 low) plus 1 medium Vercel integration issue. Older 16.0–16.5.0 and 15.x releases miss the current-line patch set, and Next.js 15 LTS maintenance ends on January 31, 2027.",
-    fix: "Upgrade `next` (and `eslint-config-next` if installed) to `^16.5.1`, run your build and auth/middleware regression checks, and redeploy.",
+      "Next.js shipped its December 15, 2026 security release in `16.5.2` (Active LTS) and `15.5.31` (Maintenance LTS), closing 8 advisories (6 high, 2 medium: Server Action redirect credential leak, unsafe `distDir` key exposure, streaming Route Handler `HEAD` OOM DoS, App Router `<Link>` prefetch XSS, TIFF/PNG image optimizer OOM DoS, duplicate-query middleware auth bypass, and Turbopack font CA trust). `16.0.0–16.5.1` and `15.x < 15.5.31` remain exposed, and Next.js 15 LTS ends January 31, 2027.",
+    fix: "Upgrade `next` (and `eslint-config-next` if installed) to `^16.5.2` (or `^15.5.31` on 15.5 Maintenance LTS), enforce auth inside Route Handlers/Server Actions rather than Proxy/middleware matchers, and redeploy.",
     effort: "1-4 hours",
   },
   "sunset-google-cse-jan2027": {
@@ -734,7 +734,8 @@ const PLAIN_RISK: Record<string, string> = {
   "phi-public-bucket": "Patients' uploaded medical files can be opened by anyone with the link.",
   "phi-table-unmanaged": "A table with patient data was made outside the code, so nobody can see who may read it.",
   "phi-no-audit-log": "There is no record of who changed or deleted a patient's data.",
-  "nextjs-dec2026-cve": "Your Next.js version misses the December 15, 2026 10-CVE security release (16.5.1+).",
+  "nextjs-dec2026-cve":
+    "Your Next.js version misses the December 15, 2026 8-advisory security release (16.5.2 / 15.5.31).",
   "sunset-google-cse-jan2027":
     "Google shuts off the Custom Search JSON API on January 1, 2027, breaking search features.",
   "sunset-openai-tts-jan2027": "OpenAI shuts off /v1/audio/speech and tts-1 voice models on January 6, 2027.",

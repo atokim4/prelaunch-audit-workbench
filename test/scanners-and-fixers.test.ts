@@ -71,7 +71,7 @@ describe("Browser secret scanner, Edge/Express webhook checks & report helpers",
       entries: [
         {
           path: "package.json",
-          text: JSON.stringify({ dependencies: { next: "^16.5.1" } }),
+          text: JSON.stringify({ dependencies: { next: "^16.5.2" } }),
         },
         {
           path: "app/checkout.tsx",
